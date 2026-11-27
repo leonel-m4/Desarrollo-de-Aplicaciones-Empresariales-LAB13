@@ -56,8 +56,6 @@ class Cart:
             raise OutOfStock(f"{sku}: tendrías {wanted} en el carrito y quedan {product.stock}")
         self._qty[sku] = wanted
 
-
-
     def remove(self, sku, qty=None):
         """qty=None removes the whole line; otherwise subtract qty and drop the line when it reaches
         zero (removing more than there is also drops it). Never leaves a negative quantity."""
@@ -71,7 +69,6 @@ class Cart:
                 return
         del self._qty[sku]
 
-
     def qty_of(self, sku):
         return self._qty.get(sku, 0)
 
@@ -82,7 +79,6 @@ class Cart:
             for sku, qty in self._qty.items()
         ]
 
-
     # --- coupon and totals ---
     def apply_coupon(self, code):
         """Code without spaces and in upper case; unknown -> InvalidCoupon (the cart keeps its coupon).
@@ -92,12 +88,9 @@ class Cart:
             raise InvalidCoupon(f"Cupón desconocido: {code!r}")
         self._coupon = normalized
 
-
-
     def subtotal(self):
         """Sum of price * qty, rounded to cents (Decimal)."""
         return money(sum((line.total for line in self.lines()), Decimal("0")))
-
 
     def discount(self):
         """Percent coupon = subtotal * pct / 100 rounded half up; fixed coupon = the amount, but never
@@ -110,16 +103,13 @@ class Cart:
             return money(subtotal * amount / 100)
         return money(min(amount, subtotal))
 
-
     def igv(self):
         """18 % of (subtotal - discount), rounded half up."""
         return money((self.subtotal() - self.discount()) * IGV_RATE)
 
-
     def total(self):
         """(subtotal - discount) + igv: the sum of the parts already rounded."""
         return money(self.subtotal() - self.discount()) + self.igv()
-
 
     def summary(self):
         """The dict the API returns: lines, coupon and the four totals, money as 2-decimal strings."""
@@ -135,7 +125,6 @@ class Cart:
             "igv": fmt(self.igv()),
             "total": fmt(self.total()),
         }
-
 
     # --- checkout ---
     def checkout(self):
@@ -154,7 +143,6 @@ class Cart:
         self._qty = {}
         self._coupon = None
         return order
-
 
 
 def add_from_payload(cart, payload):
