@@ -20,6 +20,12 @@ from shop.domain import (  # noqa: F401  (you will need most of these)
 )
 
 
+def _check_qty(qty):
+    """A quantity is a real int (not bool, float or str) of 1 or more."""
+    if isinstance(qty, bool) or not isinstance(qty, int) or qty < 1:
+        raise InvalidQuantity(f"Cantidad no válida: {qty!r}")
+
+
 class Cart:
     def __init__(self, catalog):
         self._catalog = catalog  # sku -> Product (price Decimal, stock int)
@@ -39,21 +45,41 @@ class Cart:
 
     # --- lines ---
     def add(self, sku, qty=1):
-        """TODO: qty is an int >= 1 (InvalidQuantity); the sku exists (UnknownProduct);
-        what is already in the cart plus qty must not exceed the stock (OutOfStock, cart unchanged)."""
-        raise NotImplementedError("TODO: add")
+        """qty is an int >= 1 (InvalidQuantity); the sku exists (UnknownProduct); the stock is not
+        exceeded (OutOfStock, cart unchanged)."""
+        _check_qty(qty)
+        product = self._catalog.get(sku)
+        if product is None:
+            raise UnknownProduct(f"No existe el producto {sku!r}")
+        if qty > product.stock:
+            raise OutOfStock(f"{sku}: pides {qty} y quedan {product.stock}")
+        self._qty[sku] = self._qty.get(sku, 0) + qty
+
 
     def remove(self, sku, qty=None):
-        """TODO: qty=None removes the whole line; otherwise subtract qty and drop the line when it
-        reaches zero. A sku that is not in the cart is UnknownProduct. Never leave a negative quantity."""
-        raise NotImplementedError("TODO: remove")
+        """qty=None removes the whole line; otherwise subtract qty and drop the line when it reaches
+        zero (removing more than there is also drops it). Never leaves a negative quantity."""
+        if sku not in self._qty:
+            raise UnknownProduct(f"{sku!r} no está en el carrito")
+        if qty is not None:
+            _check_qty(qty)
+            left = self._qty[sku] - qty
+            if left > 0:
+                self._qty[sku] = left
+                return
+        del self._qty[sku]
+
 
     def qty_of(self, sku):
         return self._qty.get(sku, 0)
 
     def lines(self):
-        """TODO: one Line(sku, name, unit_price, qty) per sku, in insertion order, price from the catalog."""
-        raise NotImplementedError("TODO: lines")
+        """One Line(sku, name, unit_price, qty) per sku, in insertion order, price from the catalog."""
+        return [
+            Line(sku, self._catalog[sku].name, self._catalog[sku].price, qty)
+            for sku, qty in self._qty.items()
+        ]
+
 
     # --- coupon and totals ---
     def apply_coupon(self, code):
