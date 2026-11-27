@@ -85,9 +85,14 @@ class Cart:
 
     # --- coupon and totals ---
     def apply_coupon(self, code):
-        """TODO: code without spaces and in upper case; unknown -> InvalidCoupon. One coupon per cart:
-        applying again (the same or another) REPLACES it."""
-        raise NotImplementedError("TODO: apply_coupon")
+        """Code without spaces and in upper case; unknown -> InvalidCoupon (the cart keeps its coupon).
+        One coupon per cart: applying again (the same or another) REPLACES it, never adds up."""
+        normalized = code.strip().upper() if isinstance(code, str) else None
+        if normalized not in COUPONS:
+            raise InvalidCoupon(f"Cupón desconocido: {code!r}")
+        self._coupon = normalized
+
+
 
     def subtotal(self):
         """Sum of price * qty, rounded to cents (Decimal)."""
