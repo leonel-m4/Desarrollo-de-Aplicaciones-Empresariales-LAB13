@@ -52,8 +52,10 @@ class Cart:
             del self._qty[sku]
             return
         _check_qty(qty)
-        self._qty[sku] -= qty
-        if self._qty[sku] == 0:
+        left = self._qty[sku] - qty
+        if left > 0:
+            self._qty[sku] = left
+        else:
             del self._qty[sku]
 
     def qty_of(self, sku):
