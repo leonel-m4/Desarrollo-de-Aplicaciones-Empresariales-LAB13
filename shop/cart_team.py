@@ -158,7 +158,11 @@ class Cart:
 
 
 def add_from_payload(cart, payload):
-    """TODO: translate the JSON body of POST /api/cart/items/ ({"sku": ..., "qty": ...}) into a cart.add
-    call. The body is untrusted: if it is not a dict with a string «sku», raise CartError. The price is
-    NOT part of the contract: the catalog is the only source of prices."""
-    raise NotImplementedError("TODO: add_from_payload")
+    """Translate the JSON body of POST /api/cart/items/ ({"sku": ..., "qty": ...}) into cart.add.
+
+    The body is untrusted: if it is not a dict with a string «sku», raise CartError. Only «sku» and
+    «qty» are read; any «price» (or other key) is ignored: the catalog is the only source of prices.
+    """
+    if not isinstance(payload, dict) or not isinstance(payload.get("sku"), str):
+        raise CartError("El cuerpo debe ser un objeto con el campo «sku» de texto")
+    cart.add(payload["sku"], payload.get("qty", 1))
